@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Smart Curriculum Activity & Attendance App</title>
+    <style>
+      :root {
+        --bg: #f4f6fb;
+        --card: #fff;
+        --ink: #172033;
+        --muted: #697386;
+        --line: #e5e9f2;
+        --blue: #315efb;
+        --blue2: #edf1ff;
+        --green: #168653;
+        --greenbg: #e8f7ef;
+        --red: #c43d4d;
+        --redbg: #fff0f1;
+        --amber: #a76508;
+        --amberbg: #fff5df;
+        --shadow: 0 8px 28px #1c2c5010;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.45 Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      .shell {
+        min-height: 100vh;
+      }
+      .topbar {
+        height: 68px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .logo {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        background: var(--blue);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+      }
+      .brand small {
+        display: block;
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 11px;
+      }
+      .top-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .user-chip {
+        background: #f4f6fb;
+        border: 1px solid var(--line);
+        padding: 7px 11px;
+        border-radius: 10px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 230px 1fr;
+        max-width: 1440px;
+        margin: auto;
+        min-height: calc(100vh - 68px);
+      }
+      aside {
+        padding: 22px 14px;
+        border-right: 1px solid var(--line);
+        background: #fbfcff;
+      }
+      .nav-label {
+        font-size: 10px;
+        letter-spacing: 1.1px;
+        color: #9aa3b4;
+        font-weight: 800;
+        padding: 12px 12px 7px;
+      }
+      .nav {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        padding: 11px 12px;
+        border-radius: 9px;
+        color: #586276;
+        margin: 2px 0;
+        font-weight: 600;
+      }
+      .nav.active,
+      .nav:hover {
+        background: var(--blue2);
+        color: var(--blue);
+      }
+      main {
+        padding: 28px;
+        min-width: 0;
+      }
+      .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+      .page-head h1 {
+        font-size: 25px;
+        margin: 0 0 4px;
+        letter-spacing: -0.5px;
+      }
+      .sub {
+        color: var(--muted);
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: #fff;
+        padding: 9px 13px;
+        border-radius: 9px;
+        font-weight: 650;
+        color: #3f4a60;
+      }
+      .btn.primary {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: white;
+      }
+      .btn.danger {
+        color: var(--red);
+        border-color: #f1c6cb;
+      }
+      .btn.small {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .grid {
+        display: grid;
+        gap: 15px;
+      }
+      .stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-bottom: 17px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 17px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+      .stat-label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 650;
+      }
+      .stat-value {
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: -0.8px;
+        margin: 6px 0;
+      }
+      .stat-note {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .two {
+        grid-template-columns: 1.35fr 1fr;
+      }
+      .three {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .card h2 {
+        font-size: 15px;
+        margin: 0 0 14px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 4px 9px;
+        font-size: 11px;
+        font-weight: 750;
+        background: #eef1f7;
+        color: #657087;
+      }
+      .pill.green {
+        background: var(--greenbg);
+        color: var(--green);
+      }
+      .pill.red {
+        background: var(--redbg);
+        color: var(--red);
+      }
+      .pill.amber {
+        background: var(--amberbg);
+        color: var(--amber);
+      }
+      .pill.blue {
+        background: var(--blue2);
+        color: var(--blue);
+      }
+      .progress {
+        height: 7px;
+        border-radius: 99px;
+        background: #edf0f5;
+        overflow: hidden;
+      }
+      .progress span {
+        height: 100%;
+        display: block;
+        border-radius: 99px;
+        background: var(--blue);
+      }
+      .subject {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .subject:last-child {
+        border: 0;
+      }
+      .subject .row {
+        margin-bottom: 8px;
+      }
+      .table-wrap {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 11px 10px;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      th {
+        color: #7a8497;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+      }
+      td {
+        color: #354056;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .field {
+        margin: 10px 0;
+      }
+      .field label {
+        display: block;
+        font-size: 11px;
+        color: #667085;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #dfe4ee;
+        border-radius: 9px;
+        padding: 10px 11px;
+        background: #fff;
+        color: var(--ink);
+        outline: none;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: #7891ff;
+        box-shadow: 0 0 0 3px #315efb14;
+      }
+      textarea {
+        min-height: 76px;
+        resize: vertical;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 12px;
+      }
+      .actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .empty {
+        text-align: center;
+        padding: 25px;
+        color: var(--muted);
+      }
+      .notice {
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--blue2);
+        color: #344b9b;
+        margin: 12px 0;
+        font-size: 12px;
+      }
+      .notice.warn {
+        background: var(--amberbg);
+        color: var(--amber);
+      }
+      .login {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background:
+          radial-gradient(circle at 15% 10%, #e3eaff, transparent 35%),
+          var(--bg);
+      }
+      .login-card {
+        width: min(430px, 100%);
+        background: white;
+        padding: 30px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+      }
+      .login-card h1 {
+        font-size: 23px;
+        margin: 18px 0 4px;
+      }
+      .demo-list {
+        background: #f7f8fc;
+        border-radius: 10px;
+        padding: 12px;
+        margin-top: 15px;
+        font-size: 11px;
+        color: #586276;
+      }
+      .demo-list b {
+        color: #26334d;
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #172033;
+        color: #fff;
+        padding: 12px 16px;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        z-index: 20;
+        max-width: 340px;
+      }
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+      }
+      .day {
+        padding: 8px 2px;
+        text-align: center;
+        border-radius: 7px;
+        background: #f4f6fa;
+        font-size: 11px;
+      }
+      .day.present {
+        background: var(--greenbg);
+        color: var(--green);
+      }
+      .day.absent {
+        background: var(--redbg);
+        color: var(--red);
+      }
+      .hidden {
+        display: none !important;
+      }
+      .footer-note {
+        font-size: 10px;
+        color: #9aa3b4;
+        margin-top: 18px;
+      }
+      .mobile-menu {
+        display: none;
+      }
+      @media (max-width: 900px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .two {
+          grid-template-columns: 1fr;
+        }
+        .layout {
+          grid-template-columns: 190px 1fr;
+        }
+        main {
+          padding: 20px;
+        }
+      }
+      @media (max-width: 650px) {
+        .topbar {
+          padding: 0 14px;
+        }
+        .brand {
+          font-size: 13px;
+        }
+        .layout {
+          display: block;
+        }
+        aside {
+          display: flex;
+          overflow: auto;
+          padding: 8px;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          position: sticky;
+          top: 68px;
+          z-index: 4;
+        }
+        .nav-label {
+          display: none;
+        }
+        .nav {
+          white-space: nowrap;
+          width: auto;
+          padding: 9px 11px;
+          font-size: 12px;
+        }
+        .nav:not(.active) {
+          display: block;
+        }
+        main {
+          padding: 17px 13px;
+        }
+        .page-head h1 {
+          font-size: 21px;
+        }
+        .stats {
+          gap: 9px;
+        }
+        .card {
+          padding: 14px;
+        }
+        .stat-value {
+          font-size: 23px;
+        }
+        .user-chip {
+          display: none;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .three {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      /* Smart Curriculum Activity & Attendance App
+         Standalone edition: all records stay in this browser's localStorage.
+         Demo accounts are provided below. This is a prototype, not secure production authentication.
+      */
+      const KEY = "smart_curriculum_attendance_v2";
+      const today = () => new Date().toISOString().slice(0, 10);
+      const uid = () => Math.random().toString(36).slice(2, 10);
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const seed = {
+        users: [
+          {
+            id: "st1",
+            name: "Vishranth",
+            usn: "1NH24AI046",
+            email: "student@demo.com",
+            password: "student123",
+            role: "student",
+            semester: "5",
+          },
+          {
+            id: "st2",
+            name: "Anirudh KR",
+            usn: "1NH24AI021",
+            email: "anirudh@demo.com",
+            password: "student123",
+            role: "student",
+            semester: "5",
+          },
+          {
+            id: "st3",
+            name: "Aditi Rao",
+            usn: "1NH24AI003",
+            email: "aditi@demo.com",
+            password: "student123",
+            role: "student",
+            semester: "5",
+          },
+          {
+            id: "st4",
+            name: "Bhavana S",
+            usn: "1NH24AI008",
+            email: "bhavana@demo.com",
+            password: "student123",
+            role: "student",
+            semester: "5",
+          },
+          {
+            id: "st5",
+            name: "Chetan Kumar",
+            usn: "1NH24AI012",
+            email: "chetan@demo.com",
+            password: "student123",
+            role: "student",
+            semester: "5",
+          },
+          {
+            id: "fc1",
+            name: "Mrs Sivasankari SS",
+            email: "faculty@demo.com",
+            password: "faculty123",
+            role: "faculty",
+            subjects: [
+              "Machine Learning",
+              "Discrete Mathematics",
+              "Cloud Service Management",
+            ],
+          },
+          {
+            id: "ad1",
+            name: "Administrator",
+            email: "admin@demo.com",
+            password: "admin123",
+            role: "admin",
+          },
+        ],
+        subjects: [
+          "Machine Learning",
+          "Discrete Mathematics",
+          "Cloud Service Management",
+          "Software Engineering",
+        ],
+        attendance: [],
+        requests: [],
+        activities: [],
+        registrations: [],
+        notifications: [],
+        logs: [],
+      };
+      let db,
+        session = null,
+        tab = "dashboard";
+      function load() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEY));
+          db = saved && saved.users ? saved : structuredClone(seed);
+        } catch (e) {
+          db = structuredClone(seed);
+        }
+      }
+      function save() {
+        localStorage.setItem(KEY, JSON.stringify(db));
+      }
+      function log(action, detail) {
+        db.logs.unshift({
+          id: uid(),
+          actor: session?.name || "System",
+          action,
+          detail,
+          date: new Date().toLocaleString(),
+        });
+        db.logs = db.logs.slice(0, 250);
+        save();
+      }
+      function toast(msg) {
+        let el = document.querySelector(".toast");
+        if (el) el.remove();
+        el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        document.body.append(el);
+        setTimeout(() => el.remove(), 2800);
+      }
+      function pct(studentId, subject) {
+        const rows = db.attendance.filter(
+          (a) => a.subject === subject && a.marks[studentId],
+        );
+        if (!rows.length) return null;
+        const p = rows.filter((a) => a.marks[studentId] === "present").length;
+        return Math.round((p / rows.length) * 100);
+      }
+      function totalPct(studentId) {
+        const vals = db.subjects
+          .map((s) => pct(studentId, s))
+          .filter((v) => v !== null);
+        return vals.length
+          ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)
+          : null;
+      }
+      function status(v) {
+        return v === null
+          ? "NO DATA"
+          : v < 75
+            ? "AT RISK"
+            : v < 85
+              ? "WARNING"
+              : "SAFE";
+      }
+      function pill(v) {
+        return `<span class="pill ${v === "SAFE" || v === "approved" || v === "present" ? "green" : v === "AT RISK" || v === "rejected" || v === "absent" ? "red" : v === "WARNING" || v === "pending" ? "amber" : "blue"}">${esc(v)}</span>`;
+      }
+      function notify(userId, message) {
+        db.notifications.unshift({
+          id: uid(),
+          userId,
+          message,
+          date: new Date().toLocaleString(),
+          read: false,
+        });
+        save();
+      }
+      function shell(content) {
+        const navs = navItems();
+        document.getElementById("app").innerHTML =
+          `<div class="shell"><header class="topbar"><div class="brand"><div class="logo">SC</div><div>Smart Campus <small>Curriculum & Attendance</small></div></div><div class="top-right"><span class="user-chip">${esc(session.name)} · ${esc(session.role)}</span><button class="btn small" onclick="logout()">Sign out</button></div></header><div class="layout"><aside>${navs.map((n) => `<button class="nav ${tab === n.id ? "active" : ""}" onclick="go('${n.id}')">${n.icon} &nbsp;${n.label}</button>`).join("")}</aside><main>${content}<div class="footer-note">Standalone prototype · Data is saved in this browser only · Export backups regularly</div></main></div></div>`;
+      }
+      function navItems() {
+        let common = [{ id: "dashboard", label: "Dashboard", icon: "▦" }];
+        if (session.role === "student")
+          return [
+            ...common,
+            { id: "attendance", label: "My attendance", icon: "◷" },
+            { id: "requests", label: "OD / Medical requests", icon: "▤" },
+            { id: "activities", label: "Activities", icon: "✦" },
+            { id: "notifications", label: "Notifications", icon: "♧" },
+          ];
+        if (session.role === "faculty")
+          return [
+            ...common,
+            { id: "take", label: "Take attendance", icon: "✓" },
+            { id: "requests", label: "Review requests", icon: "▤" },
+            { id: "activities", label: "Activities", icon: "✦" },
+            { id: "roster", label: "Student roster", icon: "♙" },
+          ];
+        return [
+          ...common,
+          { id: "users", label: "Users", icon: "♙" },
+          { id: "subjects", label: "Subjects", icon: "▤" },
+          { id: "analytics", label: "Analytics & reports", icon: "▥" },
+          { id: "activities", label: "Activities", icon: "✦" },
+          { id: "logs", label: "Audit log", icon: "◷" },
+          { id: "backup", label: "Backup & data", icon: "⇧" },
+        ];
+      }
+      function go(t) {
+        tab = t;
+        render();
+      }
+      function page(title, desc, body, action = "") {
+        return `<div class="page-head"><div><h1>${title}</h1><div class="sub">${desc}</div></div>${action}</div>${body}`;
+      }
+      function stat(label, value, note) {
+        return `<div class="card"><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></div>`;
+      }
+      function dashboard() {
+        if (session.role === "student") return studentDash();
+        if (session.role === "faculty") return facultyDash();
+        return adminDash();
+      }
+      function studentDash() {
+        const id = session.id,
+          overall = totalPct(id),
+          my = db.requests.filter((r) => r.studentId === id),
+          acts = db.registrations.filter((r) => r.studentId === id);
+        return page(
+          `Welcome, ${esc(session.name.split(" ")[0])}`,
+          `Here's your academic snapshot for today · ${today()}`,
+          `<div class="grid stats">${stat("Overall attendance", overall === null ? "—" : overall + "%", overall === null ? "No attendance recorded" : status(overall))}${stat("Subjects tracked", db.subjects.length, "Current subject list")}${stat("Open requests", my.filter((r) => r.status === "pending").length, "Awaiting faculty review")}${stat("Activities joined", acts.length, "Registrations and participation")}</div><div class="grid two"><section class="card"><h2>Subject attendance</h2>${db.subjects
+            .map((s) => {
+              let v = pct(id, s);
+              return `<div class="subject"><div class="row"><b>${esc(s)}</b>${v === null ? pill("NO DATA") : `<b>${v}% ${pill(status(v))}</b>`}</div><div class="progress"><span style="width:${v ?? 0}%;background:${v !== null && v < 75 ? "#c43d4d" : "#315efb"}"></span></div></div>`;
+            })
+            .join(
+              "",
+            )}</section><section class="card"><h2>Quick actions</h2><div class="grid"><button class="btn" onclick="go('requests')">＋ Submit OD / medical request</button><button class="btn" onclick="go('activities')">Browse curriculum activities</button><button class="btn" onclick="go('attendance')">View attendance history</button></div><div class="notice warn">Attendance below 75% may require immediate attention. Check your subject-wise records.</div></section></div><section class="card" style="margin-top:15px"><h2>Recent updates</h2>${
+            my
+              .slice(0, 3)
+              .map(
+                (r) =>
+                  `<div class="row subject"><span>${esc(r.type)} · ${esc(r.date)}</span>${pill(r.status)}</div>`,
+              )
+              .join("") || '<div class="empty">No recent requests.</div>'
+          }</section>`,
+        );
+      }
+      function facultyDash() {
+        let pending = db.requests.filter((r) => r.status === "pending").length;
+        let students = db.users.filter((u) => u.role === "student").length;
+        return page(
+          `Good day, ${esc(session.name)}`,
+          "Faculty workspace · Manage attendance, requests and activities",
+          `<div class="grid stats">${stat("Students", students, "In the demo roster")}${stat("Subjects assigned", (session.subjects || []).length, "Your teaching subjects")}${stat("Pending requests", pending, "Require your review")}${stat("Attendance sheets", db.attendance.length, "Saved sessions")}</div><div class="grid two"><section class="card"><h2>Quick actions</h2><div class="grid"><button class="btn primary" onclick="go('take')">Take / edit attendance</button><button class="btn" onclick="go('requests')">Review OD & medical requests</button><button class="btn" onclick="go('activities')">Create curriculum activity</button></div></section><section class="card"><h2>Pending requests</h2>${
+            db.requests
+              .filter((r) => r.status === "pending")
+              .slice(0, 5)
+              .map(
+                (r) =>
+                  `<div class="subject row"><span>${esc(r.studentName)} · ${esc(r.type)}</span>${pill(r.status)}</div>`,
+              )
+              .join("") || '<div class="empty">No pending requests.</div>'
+          }</section></div>`,
+        );
+      }
+      function adminDash() {
+        const students = db.users.filter((u) => u.role === "student"),
+          vals = students.map((s) => totalPct(s.id)).filter((x) => x !== null),
+          avg = vals.length
+            ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)
+            : null;
+        return page(
+          "Administrator dashboard",
+          "Department overview and system monitoring",
+          `<div class="grid stats">${stat("Total students", students.length, "Registered student accounts")}${stat("Faculty", db.users.filter((u) => u.role === "faculty").length, "Faculty accounts")}${stat("Average attendance", avg === null ? "—" : avg + "%", "Across students with records")}${stat("Pending requests", db.requests.filter((r) => r.status === "pending").length, "OD and medical")}</div><div class="grid two"><section class="card"><h2>Attendance risk overview</h2>${students
+            .map((s) => {
+              let v = totalPct(s.id);
+              return `<div class="subject row"><span>${esc(s.name)}</span><span>${v === null ? "—" : v + "%"} ${pill(status(v))}</span></div>`;
+            })
+            .join(
+              "",
+            )}</section><section class="card"><h2>System snapshot</h2><div class="subject row"><span>Attendance sessions</span><b>${db.attendance.length}</b></div><div class="subject row"><span>OD / medical requests</span><b>${db.requests.length}</b></div><div class="subject row"><span>Curriculum activities</span><b>${db.activities.length}</b></div><div class="subject row"><span>Student registrations</span><b>${db.registrations.length}</b></div><button class="btn primary" style="margin-top:12px" onclick="go('analytics')">Open analytics & reports</button></section></div>`,
+        );
+      }
+      function attendancePage() {
+        const id = session.id;
+        return page(
+          "My attendance",
+          "Subject-wise attendance and recorded sessions",
+          `<div class="grid stats">${stat("Overall attendance", totalPct(id) === null ? "—" : totalPct(id) + "%", "Average of subjects with records")}${stat("Sessions recorded", db.attendance.filter((a) => a.marks[id]).length, "Across all subjects")}${stat("Subjects below 75%", db.subjects.filter((s) => (pct(id, s) ?? 100) < 75 && pct(id, s) !== null).length, "Need attention")}${stat("Attendance target", "75%", "Minimum reference threshold")}</div><section class="card"><h2>Subject breakdown</h2><div class="table-wrap"><table><thead><tr><th>Subject</th><th>Present</th><th>Total</th><th>Percentage</th><th>Status</th><th>To reach 75%</th></tr></thead><tbody>${db.subjects
+            .map((s) => {
+              let rows = db.attendance.filter(
+                  (a) => a.subject === s && a.marks[id],
+                ),
+                p = rows.filter((a) => a.marks[id] === "present").length,
+                v = rows.length ? Math.round((p / rows.length) * 100) : null,
+                need =
+                  v === null
+                    ? "-"
+                    : v >= 75
+                      ? 0
+                      : Math.max(0, Math.ceil((0.75 * rows.length - p) / 0.25));
+              return `<tr><td>${esc(s)}</td><td>${p}</td><td>${rows.length}</td><td>${v === null ? "—" : v + "%"}</td><td>${pill(status(v))}</td><td>${need === 0 ? "Target met" : need}</td></tr>`;
+            })
+            .join(
+              "",
+            )}</tbody></table></div></section><section class="card" style="margin-top:15px"><h2>Recent attendance records</h2>${
+            db.attendance
+              .filter((a) => a.marks[id])
+              .sort((a, b) => b.date.localeCompare(a.date))
+              .slice(0, 20)
+              .map(
+                (a) =>
+                  `<div class="row subject"><span>${esc(a.subject)} · ${esc(a.date)}</span>${pill(a.marks[id])}</div>`,
+              )
+              .join("") || '<div class="empty">No attendance records yet.</div>'
+          }</section>`,
+        );
+      }
+      function requestPage() {
+        if (session.role === "student") return studentRequests();
+        return facultyRequests();
+      }
+      function studentRequests() {
+        let mine = db.requests
+          .filter((r) => r.studentId === session.id)
+          .sort((a, b) => b.createdAt - a.createdAt);
+        return page(
+          "OD & medical requests",
+          "Submit supporting documents and track faculty decisions",
+          `<div class="grid two"><section class="card"><h2>New request</h2><form id="reqForm"><div class="field"><label>Request type</label><select name="type"><option>OD Request</option><option>Medical Certificate</option></select></div><div class="field"><label>Date of absence / activity</label><input type="date" name="date" required value="${today()}"></div><div class="field"><label>Reason / details</label><textarea name="reason" required maxlength="500" placeholder="Explain why you are submitting this request"></textarea></div><div class="field"><label>Supporting document (optional in this demo)</label><input type="file" name="file" accept="image/*,.pdf"></div><button class="btn primary">Submit request</button></form><div class="notice">Do not upload sensitive documents to a shared or public browser. Files are stored locally in this browser only.</div></section><section class="card"><h2>Request guidelines</h2><p class="muted">Submit accurate dates and a clear reason. Faculty can approve or reject requests and add a decision comment. This prototype does not automatically change attendance when a request is approved.</p></section></div><section class="card" style="margin-top:15px"><h2>My requests (${mine.length})</h2>${mine.map((r) => `<div class="subject"><div class="row"><b>${esc(r.type)} · ${esc(r.date)}</b>${pill(r.status)}</div><div class="muted">${esc(r.reason)}</div>${r.comment ? `<div class="notice">Faculty comment: ${esc(r.comment)}</div>` : ""}</div>`).join("") || '<div class="empty">No requests submitted yet.</div>'}</section>`,
+        );
+      }
+      function facultyRequests() {
+        let rows = db.requests
+          .slice()
+          .sort((a, b) => b.createdAt - a.createdAt);
+        return page(
+          "Request review",
+          "Review student OD and medical submissions",
+          `<section class="card"><h2>Requests (${rows.length})</h2>${rows.map((r) => `<div class="subject"><div class="row"><b>${esc(r.studentName)} · ${esc(r.type)}</b>${pill(r.status)}</div><div class="muted">${esc(r.date)} · ${esc(r.reason)}</div>${r.fileName ? `<div class="muted">Attachment: ${esc(r.fileName)}</div>` : ""}${r.status === "pending" ? `<div class="field"><input id="comment-${r.id}" placeholder="Optional decision comment"></div><div class="actions"><button class="btn primary small" onclick="decide('${r.id}','approved')">Approve</button><button class="btn danger small" onclick="decide('${r.id}','rejected')">Reject</button></div>` : r.comment ? `<div class="muted">Comment: ${esc(r.comment)}</div>` : ""}</div>`).join("") || '<div class="empty">No requests submitted.</div>'}</section>`,
+        );
+      }
+      function activitiesPage() {
+        let isStudent = session.role === "student";
+        let acts = db.activities
+          .slice()
+          .sort((a, b) => a.date.localeCompare(b.date));
+        return page(
+          "Curriculum activities",
+          "Workshops, seminars, hackathons and other academic activities",
+          `${!isStudent ? `<section class="card" style="margin-bottom:15px"><h2>Create activity</h2><form id="activityForm" class="form-grid"><div class="field"><label>Activity title</label><input name="title" required maxlength="100"></div><div class="field"><label>Category</label><select name="category"><option>Workshop</option><option>Seminar</option><option>Hackathon</option><option>Technical event</option><option>Competition</option><option>Other</option></select></div><div class="field"><label>Date</label><input name="date" type="date" required value="${today()}"></div><div class="field"><label>Venue</label><input name="venue" required></div><div class="field" style="grid-column:1/-1"><label>Description</label><textarea name="description"></textarea></div><div><button class="btn primary">Publish activity</button></div></form></section>` : ""}<div class="grid two">${
+            acts
+              .map((a) => {
+                let joined = db.registrations.some(
+                  (r) => r.activityId === a.id && r.studentId === session.id,
+                );
+                let count = db.registrations.filter(
+                  (r) => r.activityId === a.id,
+                ).length;
+                return `<section class="card"><div class="row"><span class="pill blue">${esc(a.category)}</span><span class="muted">${esc(a.date)}</span></div><h2 style="margin-top:12px">${esc(a.title)}</h2><p class="muted">${esc(a.description || "No description provided.")}</p><div class="muted">⌖ ${esc(a.venue)} · ${count} registered</div>${isStudent ? `<button class="btn ${joined ? "" : "primary"}" style="margin-top:12px" ${joined ? "disabled" : ""} onclick="registerActivity('${a.id}')">${joined ? "Registered" : "Register"}</button>` : `<button class="btn small" style="margin-top:12px" onclick="viewRegistrations('${a.id}')">View participants</button>`}</section>`;
+              })
+              .join("") ||
+            '<section class="card empty">No activities published yet.</section>'
+          }</div>`,
+        );
+      }
+      function rosterPage() {
+        let students = db.users.filter((u) => u.role === "student");
+        return page(
+          "Student roster",
+          "View student accounts and subject attendance",
+          `<section class="card"><div class="table-wrap"><table><thead><tr><th>Name</th><th>USN</th><th>Email</th><th>Overall attendance</th></tr></thead><tbody>${students.map((s) => `<tr><td>${esc(s.name)}</td><td>${esc(s.usn || "—")}</td><td>${esc(s.email)}</td><td>${totalPct(s.id) === null ? "—" : totalPct(s.id) + "%"}</td></tr>`).join("")}</tbody></table></div></section>`,
+        );
+      }
+      function takePage() {
+        let allowed = session.subjects || db.subjects;
+        return page(
+          "Take attendance",
+          "Choose a subject and date, then mark each student present or absent",
+          `<section class="card"><div class="form-grid"><div class="field"><label>Subject</label><select id="takeSubject">${allowed.map((s) => `<option>${esc(s)}</option>`).join("")}</select></div><div class="field"><label>Date</label><input type="date" id="takeDate" value="${today()}"></div></div><div id="roll"></div><button class="btn primary" style="margin-top:15px" onclick="saveAttendance()">Save attendance sheet</button></section>`,
+        );
+      }
+      function renderRoll() {
+        let sub = document.getElementById("takeSubject").value,
+          date = document.getElementById("takeDate").value,
+          existing = db.attendance.find(
+            (a) => a.subject === sub && a.date === date,
+          );
+        let html = db.users
+          .filter((u) => u.role === "student")
+          .map((s) => {
+            let mark = existing?.marks[s.id] || "present";
+            return `<div class="row subject"><div><b>${esc(s.name)}</b><div class="muted">${esc(s.usn || "")}</div></div><select data-mark="${s.id}" style="max-width:150px"><option value="present" ${mark === "present" ? "selected" : ""}>Present</option><option value="absent" ${mark === "absent" ? "selected" : ""}>Absent</option></select></div>`;
+          })
+          .join("");
+        document.getElementById("roll").innerHTML =
+          html || '<div class="empty">No students found.</div>';
+      }
+      function saveAttendance() {
+        let subject = document.getElementById("takeSubject").value,
+          date = document.getElementById("takeDate").value;
+        if (!date) return toast("Choose a date.");
+        let marks = {};
+        document
+          .querySelectorAll("[data-mark]")
+          .forEach((x) => (marks[x.dataset.mark] = x.value));
+        let old = db.attendance.find(
+          (a) => a.subject === subject && a.date === date,
+        );
+        if (old) {
+          old.marks = marks;
+          old.updatedBy = session.id;
+        } else
+          db.attendance.push({
+            id: uid(),
+            subject,
+            date,
+            marks,
+            createdBy: session.id,
+          });
+        log("Saved attendance", `${subject} · ${date}`);
+        toast("Attendance saved");
+        render();
+      }
+      function usersPage() {
+        return page(
+          "User management",
+          "Create student and faculty accounts and manage access",
+          `<section class="card" style="margin-bottom:15px"><h2>Add user</h2><form id="userForm" class="form-grid"><div class="field"><label>Full name</label><input name="name" required></div><div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Temporary password</label><input name="password" required minlength="6"></div><div class="field"><label>Role</label><select name="role"><option value="student">Student</option><option value="faculty">Faculty</option><option value="admin">Admin</option></select></div><div class="field"><label>USN (students)</label><input name="usn"></div><div class="field"><label>Semester</label><input name="semester" value="5"></div><div class="field" style="grid-column:1/-1"><label>Assigned subjects (faculty; comma separated)</label><input name="subjects" placeholder="Machine Learning, DBMS"></div><div><button class="btn primary">Create account</button></div></form></section><section class="card"><h2>Accounts (${db.users.length})</h2><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody>${db.users.map((u) => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${pill(u.role)}</td><td>${u.id === session.id ? "Current user" : `<button class="btn danger small" onclick="deleteUser('${u.id}')">Delete</button>`}</td></tr>`).join("")}</tbody></table></div></section>`,
+        );
+      }
+      function subjectsPage() {
+        return page(
+          "Subject management",
+          "Maintain the subjects used for attendance tracking",
+          `<section class="card"><form id="subjectForm" class="row"><input name="subject" placeholder="Enter subject name" required><button class="btn primary">Add subject</button></form>${db.subjects.map((s) => `<div class="row subject"><b>${esc(s)}</b><button class="btn danger small" onclick="deleteSubject('${esc(s)}')">Remove</button></div>`).join("")}</section>`,
+        );
+      }
+      function analyticsPage() {
+        let students = db.users.filter((u) => u.role === "student");
+        let rows = students.map((s) => ({ s, v: totalPct(s.id) }));
+        return page(
+          "Analytics & reports",
+          "Department attendance overview and downloadable records",
+          `<div class="grid stats">${stat("Students", students.length, "Total student accounts")}${stat("At risk", rows.filter((x) => x.v !== null && x.v < 75).length, "Below 75%")}${stat("No records", rows.filter((x) => x.v === null).length, "No attendance data")}${stat("Attendance sheets", db.attendance.length, "Sessions recorded")}</div><section class="card"><div class="row"><h2>Student attendance report</h2><button class="btn primary small" onclick="exportCSV()">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Student</th><th>USN</th><th>Overall</th><th>Risk status</th>${db.subjects.map((s) => `<th>${esc(s)}</th>`).join("")}</tr></thead><tbody>${rows.map((x) => `<tr><td>${esc(x.s.name)}</td><td>${esc(x.s.usn || "—")}</td><td>${x.v === null ? "—" : x.v + "%"}</td><td>${pill(status(x.v))}</td>${db.subjects.map((s) => `<td>${pct(x.s.id, s) === null ? "—" : pct(x.s.id, s) + "%"}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section><section class="card" style="margin-top:15px"><h2>Request summary</h2><div class="row"><span>Pending</span><b>${db.requests.filter((r) => r.status === "pending").length}</b></div><div class="row"><span>Approved</span><b>${db.requests.filter((r) => r.status === "approved").length}</b></div><div class="row"><span>Rejected</span><b>${db.requests.filter((r) => r.status === "rejected").length}</b></div></section>`,
+        );
+      }
+      function notificationsPage() {
+        let rows = db.notifications.filter((n) => n.userId === session.id);
+        return page(
+          "Notifications",
+          "Updates about your requests and activities",
+          `<section class="card">${rows.map((n) => `<div class="subject"><div>${esc(n.message)}</div><div class="muted">${esc(n.date)}</div></div>`).join("") || '<div class="empty">You have no notifications.</div>'}</section>`,
+        );
+      }
+      function logsPage() {
+        return page(
+          "Audit log",
+          "Recent actions recorded by this browser application",
+          `<section class="card"><div class="table-wrap"><table><thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead><tbody>${db.logs.map((l) => `<tr><td>${esc(l.date)}</td><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join("") || '<tr><td colspan="4">No actions recorded.</td></tr>'}</tbody></table></div></section>`,
+        );
+      }
+      function backupPage() {
+        return page(
+          "Backup & data",
+          "Export or restore this browser’s application data",
+          `<section class="card"><h2>Data backup</h2><p class="muted">Your data is stored in this browser's localStorage. Clearing browser data, switching browsers or using another device will not carry it over. Export a backup regularly.</p><div class="actions"><button class="btn primary" onclick="backup()">Download JSON backup</button><label class="btn" style="display:inline-flex;align-items:center">Restore JSON backup<input type="file" accept="application/json" hidden onchange="restoreBackup(event)"></label><button class="btn danger" onclick="resetDemo()">Reset all data</button></div><div class="notice warn">This standalone version has no server, shared accounts, secure authentication, or cloud backup. Demo passwords are visible in source code and must not be used for real personal data.</div><p class="muted">Current browser data: ${db.users.length} users · ${db.attendance.length} attendance sheets · ${db.requests.length} requests · ${db.activities.length} activities</p></section>`,
+        );
+      }
+      function render() {
+        if (!session) return login();
+        let body;
+        switch (tab) {
+          case "dashboard":
+            body = dashboard();
+            break;
+          case "attendance":
+            body = attendancePage();
+            break;
+          case "requests":
+            body = requestPage();
+            break;
+          case "activities":
+            body = activitiesPage();
+            break;
+          case "take":
+            body = takePage();
+            break;
+          case "roster":
+            body = rosterPage();
+            break;
+          case "users":
+            body = usersPage();
+            break;
+          case "subjects":
+            body = subjectsPage();
+            break;
+          case "analytics":
+            body = analyticsPage();
+            break;
+          case "notifications":
+            body = notificationsPage();
+            break;
+          case "logs":
+            body = logsPage();
+            break;
+          case "backup":
+            body = backupPage();
+            break;
+          default:
+            body = dashboard();
+        }
+        shell(body);
+        if (tab === "take") {
+          document.getElementById("takeSubject").onchange = renderRoll;
+          document.getElementById("takeDate").onchange = renderRoll;
+          renderRoll();
+        }
+        wireForms();
+      }
+      function login() {
+        document.getElementById("app").innerHTML =
+          `<div class="login"><div class="login-card"><div class="brand"><div class="logo">SC</div><div>Smart Campus<small>Curriculum & Attendance</small></div></div><h1>Welcome back</h1><div class="sub">Sign in to your academic workspace.</div><form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" required value="student@demo.com"></div><div class="field"><label>Password</label><input name="password" type="password" required value="student123"></div><button class="btn primary" style="width:100%;margin-top:8px">Sign in</button></form><div class="demo-list"><b>Demo accounts</b><br>Student: student@demo.com / student123<br>Faculty: faculty@demo.com / faculty123<br>Admin: admin@demo.com / admin123</div><div class="footer-note">Prototype authentication only. Do not use real passwords.</div></div></div>`;
+        document.getElementById("loginForm").onsubmit = (e) => {
+          e.preventDefault();
+          let f = new FormData(e.target),
+            u = db.users.find(
+              (x) =>
+                x.email.toLowerCase() ===
+                  String(f.get("email")).toLowerCase() &&
+                x.password === f.get("password"),
+            );
+          if (!u) return toast("Incorrect email or password");
+          session = u;
+          tab = "dashboard";
+          log("Signed in", u.role);
+          render();
+        };
+      }
+      function logout() {
+        session = null;
+        render();
+      }
+      function wireForms() {
+        let f = document.getElementById("reqForm");
+        if (f)
+          f.onsubmit = async (e) => {
+            e.preventDefault();
+            let d = new FormData(f),
+              file = d.get("file"),
+              fileName = file?.name || "";
+            let r = {
+              id: uid(),
+              studentId: session.id,
+              studentName: session.name,
+              type: d.get("type"),
+              date: d.get("date"),
+              reason: d.get("reason"),
+              status: "pending",
+              comment: "",
+              createdAt: Date.now(),
+              fileName,
+            };
+            db.requests.push(r);
+            db.users
+              .filter((u) => u.role === "faculty" || u.role === "admin")
+              .forEach((u) =>
+                notify(u.id, `${session.name} submitted ${r.type}.`),
+              );
+            log("Submitted request", r.type);
+            render();
+            toast("Request submitted");
+          };
+        let a = document.getElementById("activityForm");
+        if (a)
+          a.onsubmit = (e) => {
+            e.preventDefault();
+            let d = new FormData(a),
+              v = Object.fromEntries(d);
+            db.activities.push({ ...v, id: uid(), createdBy: session.id });
+            log("Created activity", v.title);
+            render();
+            toast("Activity published");
+          };
+        let u = document.getElementById("userForm");
+        if (u)
+          u.onsubmit = (e) => {
+            e.preventDefault();
+            let d = new FormData(u),
+              v = Object.fromEntries(d);
+            if (
+              db.users.some(
+                (x) => x.email.toLowerCase() === v.email.toLowerCase(),
+              )
+            )
+              return toast("Email already exists");
+            let obj = {
+              id: uid(),
+              name: v.name,
+              email: v.email,
+              password: v.password,
+              role: v.role,
+            };
+            if (v.role === "student") {
+              obj.usn = v.usn;
+              obj.semester = v.semester;
+            }
+            if (v.role === "faculty")
+              obj.subjects = v.subjects
+                .split(",")
+                .map((x) => x.trim())
+                .filter(Boolean);
+            db.users.push(obj);
+            log("Created user", `${v.name} (${v.role})`);
+            render();
+            toast("User created");
+          };
+        let s = document.getElementById("subjectForm");
+        if (s)
+          s.onsubmit = (e) => {
+            e.preventDefault();
+            let name = new FormData(s).get("subject").trim();
+            if (db.subjects.some((x) => x.toLowerCase() === name.toLowerCase()))
+              return toast("Subject already exists");
+            db.subjects.push(name);
+            log("Added subject", name);
+            render();
+          };
+      }
+      function decide(id, decision) {
+        let r = db.requests.find((x) => x.id === id);
+        if (!r) return;
+        r.status = decision;
+        r.comment =
+          document.getElementById("comment-" + id)?.value.trim() || "";
+        notify(
+          r.studentId,
+          `Your ${r.type} for ${r.date} was ${decision}. ${r.comment}`,
+        );
+        log("Reviewed request", `${r.type}: ${decision}`);
+        render();
+        toast("Request " + decision);
+      }
+      function registerActivity(id) {
+        if (
+          db.registrations.some(
+            (r) => r.activityId === id && r.studentId === session.id,
+          )
+        )
+          return;
+        db.registrations.push({
+          id: uid(),
+          activityId: id,
+          studentId: session.id,
+          date: new Date().toISOString(),
+        });
+        let a = db.activities.find((x) => x.id === id);
+        log("Registered for activity", a?.title || id);
+        toast("Registration successful");
+        render();
+      }
+      function viewRegistrations(id) {
+        let a = db.activities.find((x) => x.id === id),
+          list = db.registrations
+            .filter((r) => r.activityId === id)
+            .map(
+              (r) =>
+                db.users.find((u) => u.id === r.studentId)?.name || "Unknown",
+            );
+        alert(
+          `${a?.title || "Activity"}\n\nParticipants:\n${list.join("\n") || "No registrations yet"}`,
+        );
+      }
+      function deleteUser(id) {
+        if (!confirm("Delete this user and their linked records?")) return;
+        db.users = db.users.filter((u) => u.id !== id);
+        db.attendance.forEach((a) => delete a.marks[id]);
+        db.requests = db.requests.filter((r) => r.studentId !== id);
+        db.registrations = db.registrations.filter((r) => r.studentId !== id);
+        log("Deleted user", id);
+        render();
+      }
+      function deleteSubject(name) {
+        if (
+          !confirm(
+            `Remove ${name}? Related attendance sheets will also be removed.`,
+          )
+        )
+          return;
+        db.subjects = db.subjects.filter((s) => s !== name);
+        db.attendance = db.attendance.filter((a) => a.subject !== name);
+        db.users.forEach((u) => {
+          if (u.subjects) u.subjects = u.subjects.filter((s) => s !== name);
+        });
+        log("Removed subject", name);
+        render();
+      }
+      function exportCSV() {
+        let students = db.users.filter((u) => u.role === "student"),
+          head = ["Name", "USN", "Overall", ...db.subjects],
+          lines = [
+            head,
+            ...students.map((s) => [
+              s.name,
+              s.usn || "",
+              totalPct(s.id) ?? "",
+              ...db.subjects.map((x) => pct(s.id, x) ?? ""),
+            ]),
+          ];
+        download(
+          lines
+            .map((row) =>
+              row
+                .map((x) => '"' + String(x).replace(/"/g, '""') + '"')
+                .join(","),
+            )
+            .join("\n"),
+          "attendance-report.csv",
+          "text/csv",
+        );
+      }
+      function download(content, name, type) {
+        let blob = new Blob([content], { type }),
+          a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+      function backup() {
+        download(
+          JSON.stringify(db, null, 2),
+          "smart-campus-backup.json",
+          "application/json",
+        );
+      }
+      function restoreBackup(e) {
+        let file = e.target.files[0];
+        if (!file) return;
+        let reader = new FileReader();
+        reader.onload = () => {
+          try {
+            let obj = JSON.parse(reader.result);
+            if (!obj.users || !obj.attendance || !obj.subjects) throw Error();
+            if (!confirm("Replace all current browser data with this backup?"))
+              return;
+            db = obj;
+            save();
+            log("Restored backup", file.name);
+            render();
+            toast("Backup restored");
+          } catch (err) {
+            toast("Invalid backup file");
+          }
+        };
+        reader.readAsText(file);
+      }
+      function resetDemo() {
+        if (
+          !confirm(
+            "This permanently replaces all current local data with fresh demo data. Continue?",
+          )
+        )
+          return;
+        db = structuredClone(seed);
+        save();
+        log("Reset data", "Fresh demo dataset");
+        render();
+        toast("Demo data reset");
+      }
+      load();
+      if (!localStorage.getItem(KEY)) save();
+      render();
+    </script>
+  </body>
+</html>
